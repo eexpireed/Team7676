@@ -5,13 +5,16 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class Intake{
 
-    private DcMotor intakeMotor;
+    private DcMotor leftMotor;
+    private DcMotor rightMotor;
 
     public void init(final HardwareMap hMap) {
-        intakeMotor = hMap.get(DcMotor.class,"intake");
+        leftMotor = hMap.get(DcMotor.class,"leftMotor");
+        rightMotor = hMap.get(DcMotor.class,"rightmotor");
     }
 
     public void rotate(double power) {
-        intakeMotor.setPower(power);
+        leftMotor.setPower(power);
+        rightMotor.setPower(-power);
     }
 }
