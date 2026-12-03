@@ -1,8 +1,12 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.arcrobotics.ftclib.command.CommandBase;
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+
+import java.util.List;
 
 
 public class shooterCommand extends CommandBase {
@@ -38,6 +42,7 @@ public class shooterCommand extends CommandBase {
                 break;
         }
         shooter.runFlywheel();
+        shooter.calculateHood();
     }
 
 

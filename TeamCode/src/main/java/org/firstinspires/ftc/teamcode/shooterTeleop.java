@@ -6,7 +6,6 @@ import com.arcrobotics.ftclib.command.button.GamepadButton;
 import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
 import com.arcrobotics.ftclib.geometry.Translation2d;
-import com.arcrobotics.ftclib.kinematics.Odometry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -28,9 +27,6 @@ public class shooterTeleop extends OpMode {
     Button dpadUp;
     Button dpadDown;
     shooterSubsystem shooter;
-
-    Odometry odometry;
-
 
     public void init() {
 
@@ -73,13 +69,13 @@ public class shooterTeleop extends OpMode {
         dpadLeft.whenPressed(() ->
         {
             odometryP += 0.01;
-            shooter.setOdometryP(odometryP);
+            shooter.setEncoderP(odometryP);
         });
 
         dpadRight.whenPressed(() ->
         {
             odometryI += 0.01;
-            shooter.setOdometryI(odometryI);
+            shooter.setEncoderI(odometryI);
         });
 
         dpadUp.whileHeld( () -> {

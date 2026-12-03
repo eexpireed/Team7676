@@ -19,11 +19,17 @@ public class Constants {
     public static Rotation2d robotRotation = new Rotation2d();
 
     public static Translation2d cellPos = new Translation2d(0,0);
+
+    public static double cellHeight = 1.35; //meters;
     public static double turretCPR = 24 * 3.33 * 5.23 * 5.23;
 
     public static double limelightAngle = 70; //deg
 
     public static double turretLimit = Math.PI * 2;
+
+    public static double turretMin = 0;
+
+    public static double turretMax = Math.PI * 2 * 0.5;
 
     public enum TurretRunMode
     {
