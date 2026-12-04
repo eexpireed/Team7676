@@ -25,29 +25,23 @@ public class shooterSubsystem extends SubsystemBase {
     public int[] cellIDs_B2 =  {42, 43, 44, 45};
     public int[] cellIDs_1 = cellIDs_R1;
     public int[] cellIDs_2 = cellIDs_R2;
-
-
     public int validIDCount_1;
     public int validIDCount_2;
-
     public double cellDistance;
     public Telemetry telemetry;
-
-    //PIDController encoderPID = new PIDController(0.1, 0, 0.1);
     public double velocityP;
     public double velocityI;
-
     public double servoPos;
-
-    public Translation2d cellAdjusted;
-
+    public Translation2d cellToRobot;
     public double encoderP = 3;
     public double encoderI = 0.5;
 
     PIDController velocityPID = new PIDController(0.1, 0, 0.1);
-
     PIDController encoderPID = new PIDController(2, 0, 0.1);
+    // Tries to turn the turret towards the bucket using the angle of the
+    // motor amd the position of the robot
     PIDController cameraPID = new PIDController(-0.05, 0, 0);
+
 
     public Servo servoLeft;
     public Servo servoRight;
@@ -63,6 +57,7 @@ public class shooterSubsystem extends SubsystemBase {
     {
         this.telemetry = telemetry;
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        limelight.pipelineSwitch(0);
         servoLeft = hardwareMap.get(Servo.class, "servoLeft");
         servoRight = hardwareMap.get(Servo.class, "servoRight");
         flywheelMotor = hardwareMap.get(DcMotorEx.class, "flywheelMotor");
@@ -81,10 +76,10 @@ public class shooterSubsystem extends SubsystemBase {
         return limelight.getLatestResult();
     }
 
-    public double findDistance(LLResultTypes.FiducialResult fiducial)
+    public double findDistance(LLResultTypes.FiducialResult fiducial)// returns in feet
     {
-        double tagAngle = fiducial.getTargetYDegrees();
-        double tan = Math.tan(tagAngle + Constants.limelightAngle);
+        double tagAngle = fiducial.getTargetYDegrees() + Constants.limelightAngle;
+        double tan = Math.tan(Math.toRadians(tagAngle));
         // tan = cellHeight / adjacent
         // tan * adjacent = cellHeight
         // adjacent = cellHeight / tan
@@ -157,21 +152,46 @@ public class shooterSubsystem extends SubsystemBase {
                 averageAngle = averageAngle_1;
                 cellDistance = averageDistance_1;
             }
+            telemetry.addData("cellDistance", cellDistance);
+            telemetry.addData("cellDistance_2", cellToRobot.getDistance(new Translation2d(0, 0)));
+
 
             telemetry.addData("averageAngle", averageAngle);
         }
 
-        if (validIDCount_1 == 0 && validIDCount_2 == 0)
+        if (avg_yAngle_2 > avg_yAngle_1)
         {
-            runEncoderPID();
-            telemetry.addData("true run mode", "ODOMETRY_ PID");
-            return null;
+            if (validIDCount_2 < 3)
+            {
+                runMode = Constants.TurretRunMode.ODOMETRY_MODE;
+                runEncoderPID();
+                telemetry.addData("true run mode", "ODOMETRY_ PID");
+                return null;
+            }
+            else
+            {
+                runMode = Constants.TurretRunMode.LIMELIGHT_MODE;
+                turretMotor.setPower(cameraPID.calculate(averageAngle));
+                return null;
+            }
         }
         else
         {
-            turretMotor.setPower(cameraPID.calculate(averageAngle));
-            return null;
+            if (validIDCount_1 < 3)
+            {
+                runMode = Constants.TurretRunMode.ODOMETRY_MODE;
+                runEncoderPID();
+                telemetry.addData("true run mode", "ODOMETRY_ PID");
+                return null;
+            }
+            else
+            {
+                runMode = Constants.TurretRunMode.LIMELIGHT_MODE;
+                turretMotor.setPower(cameraPID.calculate(averageAngle));
+                return null;
+            }
         }
+
     }
 
     public void runReset()
@@ -186,16 +206,19 @@ public class shooterSubsystem extends SubsystemBase {
     }
     public void runEncoderPID()
     {
-        double angle = Math.atan(cellAdjusted.getY() / cellAdjusted.getX()) - Constants.robotRotation.getRadians();
+        double angle = Math.atan2(cellToRobot.getY(), cellToRobot.getX()) - Constants.robotRotation.getRadians() - Constants.turretLimit;
+
         angle = angle % Constants.turretLimit;
         angle = Math.min(Constants.turretMax, Math.max(angle, Constants.turretMin));
 
         encoderPID.setSetPoint(angle);
 
-        double power = encoderPID.calculate(getTurretPosition().getRadians());
+        double power = encoderPID.calculate(
+                getTurretPosition().getRadians()
+        );
         turretMotor.setPower(power);
 
-        telemetry.addData("distanceFromCell", cellAdjusted);
+        telemetry.addData("distanceFromCell", cellToRobot);
         telemetry.addData("power", power);
         telemetry.addData("desiredRotation", encoderPID.getSetPoint());
         telemetry.addData("rotation", getTurretPosition());
@@ -252,15 +275,23 @@ public class shooterSubsystem extends SubsystemBase {
         return flywheelMotor.getVelocity();
     }
 
-    public double calculateHood() // returns desired angle of servo
+    public void calculateHood() // returns desired angle of servo
     {
-        double desiredShotAngle = Math.atan(Constants.cellHeight / cellDistance);
-        desiredShotAngle = (90 - desiredShotAngle) / (Math.PI / 4); //scaled to actual range of hood
-        return Math.max(0, Math.min(1, desiredShotAngle)) * ((double) 192 /360); // constrains
+        if (runMode == Constants.TurretRunMode.ODOMETRY_MODE)
+        {
+            cellDistance = cellToRobot.getDistance(new Translation2d(0, 0));
+        }
+        double desiredShotAngle = Math.atan(Constants.cellHeight / cellDistance) + Math.PI / 12;
+        telemetry.addData("desiredShotAngle", desiredShotAngle);
+        double desiredServoAngle = (Math.PI / 2 - desiredShotAngle) / 0.52; //scaled to actual range of hood, converted to rotations
+        telemetry.addData("desiredServoAngle", desiredServoAngle);
+        telemetry.addData("currentServoAngle", servoLeft.getPosition());
+
+
+        setHood(Math.max(0, Math.min(192d/360d, desiredServoAngle)));
     }
     public void setHood(double output)
     {
-
         servoLeft.setPosition(output);
         servoRight.setPosition(-output);
     }
@@ -279,7 +310,7 @@ public class shooterSubsystem extends SubsystemBase {
     @Override
     public void periodic()
     {
-        cellAdjusted = new Translation2d(
+        cellToRobot = new Translation2d(
                 Constants.cellPos.getX() - Constants.robotPos.getX(),
                 Constants.cellPos.getY() - Constants.robotPos.getY());
     }

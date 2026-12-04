@@ -13,7 +13,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 
 
-@TeleOp
+@com.qualcomm.robotcore.eventloop.opmode.TeleOp (name="dont use this")
 public class shooterTeleop extends OpMode {
 
 

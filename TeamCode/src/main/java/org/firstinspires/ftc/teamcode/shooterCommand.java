@@ -40,8 +40,14 @@ public class shooterCommand extends CommandBase {
             case LIMELIGHT_MODE:
                 shooter.runLimelightPID();
                 break;
+            case ODOMETRY_MODE:
+                shooter.runLimelightPID();
+                break;
+            default:
+                shooter.runLimelightPID();
+                break;
         }
-        shooter.runFlywheel();
+        //shooter.runFlywheel();
         shooter.calculateHood();
     }
 
