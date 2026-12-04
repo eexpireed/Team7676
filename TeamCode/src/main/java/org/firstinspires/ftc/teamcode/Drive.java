@@ -69,7 +69,6 @@ public class Drive {
 
     Telemetry telemetry;
 
-
     // This declares the IMU needed to get the current direction the robot is facing
     IMU imu;
 
@@ -79,7 +78,6 @@ public class Drive {
         frontRightDrive = hMap.get(DcMotor.class, "front_right_drive");
         backLeftDrive = hMap.get(DcMotor.class, "back_left_drive");
         backRightDrive = hMap.get(DcMotor.class, "back_right_drive");
-
         this.telemetry = telemetry;
         imu = hMap.get(IMU.class, "imu");
 
@@ -89,7 +87,7 @@ public class Drive {
         // Without this, the REV Hub's orientation is assumed to be logo up / USB forward
         imu.initialize(parameters);
 
-        //horizontalEncoder = hMap.get(DcMotor.class, "horizontalEncoder");
+        horizontalEncoder = hMap.get(DcMotor.class, "horizontalEncoder");
 
         // We set the left motors in reverse which is needed for drive trains where the left
         // motors are opposite to the right ones.
@@ -103,8 +101,8 @@ public class Drive {
         //backLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         //backRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        //odometry = new HolonomicOdometry(() -> frontLeftDrive.getCurrentPosition(), () -> frontRightDrive.getCurrentPosition(), () -> horizontalEncoder.getCurrentPosition(), 13.5, 5);
-        //odometry.updatePose(Constants.startingPose);
+        odometry = new HolonomicOdometry(() -> frontLeftDrive.getCurrentPosition(), () -> frontRightDrive.getCurrentPosition(), () -> horizontalEncoder.getCurrentPosition(), 13.5, 5);
+        odometry.updatePose(Constants.startingPose);
     }
     public void move(double forward, double right, double rotate) {
         // This calculates the power needed for each wheel based on the amount of forward,
@@ -133,10 +131,10 @@ public class Drive {
         backLeftDrive.setPower(maxSpeed * (backLeftPower / maxPower));
         backRightDrive.setPower(maxSpeed * (backRightPower / maxPower));
 
-        //odometry.updatePose();
+        odometry.updatePose();
 
-        //Constants.robotPos = odometry.getPose().getTranslation();
-        //Constants.robotRotation = new Rotation2d(imu.getRobotYawPitchRollAngles().getYaw());
+        Constants.robotPos = odometry.getPose().getTranslation();
+        Constants.robotRotation = new Rotation2d(imu.getRobotYawPitchRollAngles().getYaw());
 
         telemetry.addData("robot position", Constants.robotPos);
         telemetry.addData("robot position", Constants.robotRotation);

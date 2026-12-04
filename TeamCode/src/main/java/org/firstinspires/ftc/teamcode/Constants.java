@@ -10,9 +10,25 @@ public class Constants {
 
     public static Pose2d startingPose = new Pose2d(
         new Translation2d(),
-        new Rotation2d()
+        new Rotation2d(90)
     );
 
+    public static int[] cellIDs_R1 =  {30, 31, 32, 33};
+    public static int[] cellIDs_R2 =  {34, 35, 36, 37};
+    public static int[] cellIDs_B1 =  {38, 39, 40, 41};
+    public static int[] cellIDs_B2 =  {42, 43, 44, 45};
+
+    //AprilTag ID’s 30, 31, 32, 33 on the red CELL on the side of the FIELD opposite of the audience.
+    //AprilTag ID’s 34, 35, 36, 37 on the red CELL on the audience side.
+    //AprilTag ID’s 38, 39, 40, 41 on the blue CELL on the audience side.
+    //AprilTag ID’s 42, 43, 44, 45 on the blue CELL on the side of the FIELD opposite of the audience.
+    //audience is -y
+    public static Translation2d R1_up = new Translation2d(-1, 1);
+    public static Translation2d R2_up = new Translation2d(-1, -1);
+    public static Translation2d B1_up = new Translation2d(1, -1);
+    public static Translation2d B2_up = new Translation2d(1, 1);
+
+    public static double servoOffset = 0;
 
     public static double ff = 0.95;
 

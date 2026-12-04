@@ -19,12 +19,12 @@ import java.util.List;
 public class shooterSubsystem extends SubsystemBase {
 
 
-    public int[] cellIDs_R1 =  {30, 31, 32, 33};
-    public int[] cellIDs_R2 =  {34, 35, 36, 37};
-    public int[] cellIDs_B1 =  {38, 39, 40, 41};
-    public int[] cellIDs_B2 =  {42, 43, 44, 45};
-    public int[] cellIDs_1 = cellIDs_R1;
-    public int[] cellIDs_2 = cellIDs_R2;
+    public static int[] cellIDs_1 = Constants.cellIDs_R1;
+    public static int[] cellIDs_2 = Constants.cellIDs_R2;
+
+    public static Translation2d cellPosition_1 = Constants.R1_up;
+    public static Translation2d cellPosition_2 = Constants.R2_up;
+
     public int validIDCount_1;
     public int validIDCount_2;
     public double cellDistance;
@@ -63,6 +63,7 @@ public class shooterSubsystem extends SubsystemBase {
         flywheelMotor = hardwareMap.get(DcMotorEx.class, "flywheelMotor");
         turretMotor = hardwareMap.get(DcMotor.class, "turretMotor");
         cameraPID.setSetPoint(0);
+        Constants.servoOffset = servoLeft.getPosition();
     }
 
     public void activateLimelight()
@@ -146,11 +147,13 @@ public class shooterSubsystem extends SubsystemBase {
             {
                 averageAngle = averageAngle_2;
                 cellDistance = averageDistance_2;
+                Constants.cellPos = cellPosition_2;
             }
             else
             {
                 averageAngle = averageAngle_1;
                 cellDistance = averageDistance_1;
+                Constants.cellPos = cellPosition_1;
             }
             telemetry.addData("cellDistance", cellDistance);
             telemetry.addData("cellDistance_2", cellToRobot.getDistance(new Translation2d(0, 0)));
@@ -258,23 +261,19 @@ public class shooterSubsystem extends SubsystemBase {
         encoderP = amount;
         encoderPID.setP(encoderP);
     }
-
     public void setEncoderI(double amount)
     {
         encoderI = amount;
         encoderPID.setI(encoderI);
     }
-
     public void setVelocity(double amount)
     {
         velocityPID.setSetPoint(amount);
     }
-
     public double getVelocity()
     {
         return flywheelMotor.getVelocity();
     }
-
     public void calculateHood() // returns desired angle of servo
     {
         if (runMode == Constants.TurretRunMode.ODOMETRY_MODE)
@@ -292,6 +291,7 @@ public class shooterSubsystem extends SubsystemBase {
     }
     public void setHood(double output)
     {
+        output = output + Constants.servoOffset;
         servoLeft.setPosition(output);
         servoRight.setPosition(-output);
     }
