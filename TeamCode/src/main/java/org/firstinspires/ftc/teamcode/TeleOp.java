@@ -48,8 +48,9 @@ public class TeleOp extends OpMode {
         shooter = new shooterSubsystem(hardwareMap, telemetry);
         shooter.cellIDs_1 = TurretConstants.cellIDs_B1;
         shooter.cellIDs_2 = TurretConstants.cellIDs_B2;
-        shooter.cellPosition_1 = TurretConstants.B1_up;
-        shooter.cellPosition_1 = TurretConstants.B2_up;
+        shooter.cellPosition_1 = TurretConstants.R1_up; //intentionally r1
+        shooter.cellPosition_1 = TurretConstants.R2_up;
+
 
 
 
@@ -75,9 +76,9 @@ public class TeleOp extends OpMode {
         }
 
         if (gamepad1.right_trigger_pressed) {
-            transfer.rotate(30/360);
+            transfer.rotate(0);
         } else {
-            transfer.rotate(270/360);
+            transfer.rotate(1);
         }
 
     }

@@ -58,7 +58,12 @@ public class shooterCommand extends CommandBase {
                 break;
         }
 
-        shooter.turnHood(gamepad2.right_stick_y * 0.05);
+        shooter.runFlywheel();
+        if (Math.abs(gamepad2.right_stick_y) > 0.1)
+        {
+            telemetry.addData("rotating", 0);
+            shooter.turnHood(gamepad2.right_stick_y * 0.05);
+        }
         if (gamepad.dpad_up)
         {
             shooter.turnHood(0.1);

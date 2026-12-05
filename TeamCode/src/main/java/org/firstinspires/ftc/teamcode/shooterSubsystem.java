@@ -65,6 +65,7 @@ public class shooterSubsystem extends SubsystemBase {
         cameraPID.setSetPoint(0);
         TurretConstants.servoOffset = servoLeft.getPosition();
         //setVelocity(4400 * 60 * 7);
+        setHood(0.25);
     }
 
     public void activateLimelight()
