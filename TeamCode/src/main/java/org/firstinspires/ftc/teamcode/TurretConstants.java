@@ -30,6 +30,9 @@ public class TurretConstants {
 
     public static double servoOffset = 0;
 
+    public static double hoodAngleOffset = Math.PI / 7;
+
+
     public static double ff = 0.95;
 
     public static Rotation2d robotRotation = new Rotation2d();

@@ -28,6 +28,7 @@
  */
 package org.firstinspires.ftc.teamcode;
 
+import com.arcrobotics.ftclib.drivebase.MecanumDrive;
 import com.arcrobotics.ftclib.geometry.Rotation2d;
 import com.arcrobotics.ftclib.geometry.Translation2d;
 import com.arcrobotics.ftclib.kinematics.HolonomicOdometry;
@@ -42,6 +43,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 /*
@@ -67,7 +69,7 @@ public class Drive {
     private DcMotor backLeftDrive;
     private DcMotor backRightDrive;
     private DcMotor horizontalEncoder;
-    private Odometry odometry;
+    public MecanumDrive mecanumDrive;
 
 
     TwoWheelLocalizer localizer;
@@ -111,11 +113,19 @@ public class Drive {
         //odometry = new HolonomicOdometry(() -> frontLeftDrive.getCurrentPosition(), () -> frontLeftDrive.getCurrentPosition(), () -> frontRightDrive.getCurrentPosition(), 13.5, 5);
         localizer.reset();
         localizer.setPose(new Pose(-72+9, -72+9));
+
     }
 
     public void move(double forward, double right, double rotate) {
         // This calculates the power needed for each wheel based on the amount of forward,
         // strafe right, and rotate
+        mecanumDrive.driveFieldCentric(right, forward, rotate, imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES));
+    }
+
+    public void oldMove(double forward, double right, double rotate) {
+        // This calculates the power needed for each wheel based on the amount of forward,
+        // strafe right, and rotate
+        mecanumDrive.driveFieldCentric(right, forward, rotate, imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES));
         double frontLeftPower = forward + right + rotate;
         double frontRightPower = forward - right - rotate;
         double backRightPower = forward + right - rotate;

@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.arcrobotics.ftclib.command.SubsystemBase;
 import com.arcrobotics.ftclib.controller.PIDController;
+import com.arcrobotics.ftclib.drivebase.MecanumDrive;
 import com.arcrobotics.ftclib.geometry.Rotation2d;
 import com.arcrobotics.ftclib.geometry.Translation2d;
 import com.qualcomm.hardware.limelightvision.LLResult;
@@ -13,36 +14,34 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.opencv.video.KalmanFilter;
 
 import java.util.List;
 
 public class shooterSubsystem extends SubsystemBase {
-
-
     public static int[] cellIDs_1 = TurretConstants.cellIDs_R1;
     public static int[] cellIDs_2 = TurretConstants.cellIDs_R2;
-
     public static Translation2d cellPosition_1 = TurretConstants.R1_up;
     public static Translation2d cellPosition_2 = TurretConstants.R2_up;
-
     public int validIDCount_1;
     public int validIDCount_2;
     public double cellDistance;
     public Telemetry telemetry;
+
+    KalmanFilter kalman;
     public double velocityP;
     public double velocityI;
     public double servoPos;
+
     public Translation2d cellToRobot;
     public double encoderP = 3;
     public double encoderI = 0.5;
 
     PIDController velocityPID = new PIDController(0.1, 0, 0.1);
-    PIDController encoderPID = new PIDController(1.25, 0, 0.1);
+    PIDController encoderPID = new PIDController(1.6, 1, 0.1);
     // Tries to turn the turret towards the bucket using the angle of the
     // motor amd the position of the robot
     PIDController cameraPID = new PIDController(-0.05, 0, 0);
-
-
     public Servo servoLeft;
     public Servo servoRight;
     public DcMotorEx flywheelMotor;
@@ -288,7 +287,7 @@ public class shooterSubsystem extends SubsystemBase {
         {
             cellDistance = cellToRobot.getDistance(new Translation2d(0, 0));
         }
-        double desiredShotAngle = Math.atan(TurretConstants.cellHeight / cellDistance) + Math.PI / 12;
+        double desiredShotAngle = Math.atan(TurretConstants.cellHeight / cellDistance) + TurretConstants.hoodAngleOffset;
         telemetry.addData("desiredShotAngle", desiredShotAngle);
         double desiredServoAngle = (Math.PI / 2 - desiredShotAngle) / 0.52; //scaled to actual range of hood, converted to rotations
         telemetry.addData("desiredServoAngle", desiredServoAngle);
