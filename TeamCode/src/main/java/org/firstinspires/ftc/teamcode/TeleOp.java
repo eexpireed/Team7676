@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.arcrobotics.ftclib.command.CommandScheduler;
 import com.arcrobotics.ftclib.command.button.Button;
 import com.arcrobotics.ftclib.command.button.GamepadButton;
 import com.arcrobotics.ftclib.gamepad.GamepadEx;
@@ -33,9 +34,7 @@ public class TeleOp extends OpMode {
         Button dpadLeft = new GamepadButton(driveOp, GamepadKeys.Button.DPAD_LEFT);
         Button dpadRight  = new GamepadButton(driveOp, GamepadKeys.Button.DPAD_RIGHT);
 
-        shooter = new shooterSubsystem(hardwareMap, telemetry);
-        shooterCommand shootCommand = new shooterCommand(shooter, telemetry);
-        shooter.setDefaultCommand(shootCommand);
+
 
         drive = new Drive();
         intake = new Intake();
@@ -44,11 +43,22 @@ public class TeleOp extends OpMode {
 
         drive.init(hardwareMap, telemetry);
         intake.init(hardwareMap);
+
+        shooter = new shooterSubsystem(hardwareMap, telemetry);
+        shooterCommand shootCommand = new shooterCommand(shooter, telemetry);
+        shooter.setDefaultCommand(shootCommand);
     }
 
     @Override
     public void loop() {
+        driveOp.readButtons();
+        CommandScheduler.getInstance().run();
+
         drive.move(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
+
+        if (gamepad1.aWasPressed()) {
+            TurretConstants.turretCPR += 0.1;
+        }
 
         if (gamepad1.left_trigger_pressed) {
             intake.rotate(.8);
