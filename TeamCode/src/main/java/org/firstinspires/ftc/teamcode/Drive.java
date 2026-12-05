@@ -28,6 +28,10 @@
  */
 package org.firstinspires.ftc.teamcode;
 
+import com.arcrobotics.ftclib.geometry.Rotation2d;
+import com.arcrobotics.ftclib.kinematics.DifferentialOdometry;
+import com.arcrobotics.ftclib.kinematics.HolonomicOdometry;
+import com.arcrobotics.ftclib.kinematics.Odometry;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -36,6 +40,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 /*
@@ -60,28 +65,51 @@ public class Drive {
     private DcMotor frontRightDrive;
     private DcMotor backLeftDrive;
     private DcMotor backRightDrive;
+    private DcMotor horizontalEncoder;
+    private Odometry odometry;
+
+
+
+    Telemetry telemetry;
 
     // This declares the IMU needed to get the current direction the robot is facing
     IMU imu;
 
-    public void init(HardwareMap hMap) {
+
+    public void init(HardwareMap hMap, Telemetry telemetry) {
         frontLeftDrive = hMap.get(DcMotor.class, "front_left_drive");
         frontRightDrive = hMap.get(DcMotor.class, "front_right_drive");
         backLeftDrive = hMap.get(DcMotor.class, "back_left_drive");
         backRightDrive = hMap.get(DcMotor.class, "back_right_drive");
+        this.telemetry = telemetry;
+        imu = hMap.get(IMU.class, "imu");
+
+        IMU.Parameters parameters = new IMU.Parameters(new RevHubOrientationOnRobot(
+                RevHubOrientationOnRobot.LogoFacingDirection.FORWARD,
+                RevHubOrientationOnRobot.UsbFacingDirection.RIGHT));
+        // Without this, the REV Hub's orientation is assumed to be logo up / USB forward
+        imu.initialize(parameters);
+
+        horizontalEncoder = hMap.get(DcMotor.class, "horizontalEncoder");
+        // 0 horizontal
+        // 1 vertical
 
         // We set the left motors in reverse which is needed for drive trains where the left
         // motors are opposite to the right ones.
         backRightDrive.setDirection(DcMotor.Direction.REVERSE);
         frontRightDrive.setDirection(DcMotor.Direction.REVERSE);
 
-        // This uses RUN_USING_ENCODER to be more accurate.   If you don't have the encoder
+        // This uses RUN_USING_ENCODER to be more accurate. If you don't have the encoder
         // wires, you should remove these
-        frontLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        frontRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        backLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        backRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        //frontLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        //frontRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        //backLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        //backRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
+        odometry = new HolonomicOdometry(() -> frontLeftDrive.getCurrentPosition(), () -> frontLeftDrive.getCurrentPosition(), () -> frontRightDrive.getCurrentPosition(), 13.5, 5);
+        odometry.updatePose(Constants.startingPose);
     }
+
     public void move(double forward, double right, double rotate) {
         // This calculates the power needed for each wheel based on the amount of forward,
         // strafe right, and rotate
@@ -108,5 +136,14 @@ public class Drive {
         frontRightDrive.setPower(maxSpeed * (frontRightPower / maxPower));
         backLeftDrive.setPower(maxSpeed * (backLeftPower / maxPower));
         backRightDrive.setPower(maxSpeed * (backRightPower / maxPower));
+
+        odometry.updatePose();
+
+        Constants.robotPos = odometry.getPose().getTranslation();
+        Constants.robotRotation = new Rotation2d(imu.getRobotYawPitchRollAngles().getYaw());
+
+        telemetry.addData("robot position", Constants.robotPos);
+        telemetry.addData("robot position", Constants.robotRotation);
+
     }
 }

@@ -5,13 +5,13 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class Pushback {
 
-    private CRServo pushbackMotor;
+    private CRServo pushbackServo;
 
     public void init(HardwareMap hMap) {
-        pushbackMotor = hMap.get(CRServo.class,"pushback");
+        pushbackServo = hMap.get(CRServo.class,"pushback");
     }
 
     public void rotate(double power) {
-        pushbackMotor.setPower(power);
+        pushbackServo.setPower(power);
     }
 }

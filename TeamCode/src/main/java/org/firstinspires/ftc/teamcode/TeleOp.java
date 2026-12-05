@@ -1,48 +1,68 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.arcrobotics.ftclib.command.button.Button;
+import com.arcrobotics.ftclib.command.button.GamepadButton;
+import com.arcrobotics.ftclib.gamepad.GamepadEx;
+import com.arcrobotics.ftclib.gamepad.GamepadKeys;
+import com.arcrobotics.ftclib.kinematics.HolonomicOdometry;
+import com.arcrobotics.ftclib.kinematics.Odometry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp (name="TeleOp")
 public class TeleOp extends OpMode {
 
-    //private Intake intake;
-    //private Pushback pushback;
-    //private Transfer transfer;
+    private Intake intake;
+    private Transfer transfer;
     private Drive drive;
-    private morgan_morgag eli_ele;
+
+    GamepadEx driveOp;
+    Button dpadUp;
+    Button dpadDown;
+    shooterSubsystem shooter;
+
+    public double bugs = Math.sqrt(-1);
 
     @Override
     public void init() {
+
+        driveOp = new GamepadEx(gamepad1);
+        dpadUp = new GamepadButton(driveOp, GamepadKeys.Button.DPAD_UP);
+        dpadDown  = new GamepadButton(driveOp, GamepadKeys.Button.DPAD_DOWN);
+
+        Button dpadLeft = new GamepadButton(driveOp, GamepadKeys.Button.DPAD_LEFT);
+        Button dpadRight  = new GamepadButton(driveOp, GamepadKeys.Button.DPAD_RIGHT);
+
+        shooter = new shooterSubsystem(hardwareMap, telemetry);
+        shooterCommand shootCommand = new shooterCommand(shooter, telemetry);
+        shooter.setDefaultCommand(shootCommand);
+
         drive = new Drive();
-        eli_ele = new morgan_morgag();
+        intake = new Intake();
+        transfer = new Transfer();
+        transfer.init(hardwareMap, telemetry);
 
-        //intake = new Intake();
-        //pushback = new Pushback();
-        //transfer = new Transfer();
-
-        drive.init(hardwareMap);
-        eli_ele.init(hardwareMap);
-        //intake.init(hardwareMap);
-        //pushback.init(hardwareMap);
-        //transfer.init(hardwareMap);
+        drive.init(hardwareMap, telemetry);
+        intake.init(hardwareMap);
     }
 
     @Override
     public void loop() {
         drive.move(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
-        /*if (gamepad1.left_trigger_pressed) {
-            intake.rotate(1);
+
+        if (gamepad1.left_trigger_pressed) {
+            intake.rotate(.8);
         } else if (gamepad1.left_bumper) {
-            intake.rotate(-1);
+            intake.rotate(-.8);
         } else {
-            intake.rotate(1);
+            intake.rotate(0);
         }
 
-        if (gamepad1.left_bumper) {
-            pushback.rotate(1);
+        if (gamepad1.right_trigger_pressed) {
+            transfer.rotate(80/270);
         } else {
-            pushback.rotate(0);
-        }*/
+            transfer.rotate(0);
+        }
     }
 }
 
