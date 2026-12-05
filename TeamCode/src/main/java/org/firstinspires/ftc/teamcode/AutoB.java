@@ -18,29 +18,23 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "AutoPath", group = "Autonomous")
-public class Auto extends LinearOpMode {
+@Autonomous(name = "AutoPath2", group = "Autonomous")
+public class AutoB extends LinearOpMode {
 
     private Follower follower;
-    private Intake intake;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(55.196, 9.608, 90);
-    private final Pose path1 = poseFactory.of(10, 8, 180);
-    private final Pose point2Start = poseFactory.of(10, 8, 180);
-    private final Pose point2 = poseFactory.of(58.8526, 32.7978, 270);
-    private final Pose point3 = poseFactory.of(60.1349, 122.3811, 270);
-    private final Pose point4 = poseFactory.of(9.7924, 107.0721, 270);
+    private final Pose start = poseFactory.of(131.8419, 9.072, 180);
+    private final Pose path1 = poseFactory.of(94.0549, 23.1364, 180);
+    private final Pose point2Start = poseFactory.of(94.0549, 23.1364, 180);
+    private final Pose point2 = poseFactory.of(131.7916, 24.1006, 180);
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                intake_direction(1),
                 follow(follower, path1()),
-                follow(follower, path2()),
-                follow(follower, path3()),
-                follow(follower, path4())
+                follow(follower, path2())
         );
     }
 
@@ -50,8 +44,6 @@ public class Auto extends LinearOpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
-        intake = new Intake();
-        intake.init(hardwareMap);
 
         waitForStart();
         schedule(autoRoutine());
@@ -74,23 +66,10 @@ public class Auto extends LinearOpMode {
     }
 
     public Path path1() {
-        return Paths.line(start, path1).constant(path1);
+        return Paths.line(start, path1).linear(start, path1);
     }
 
     public Path path2() {
         return Paths.line(point2Start, point2).linear(point2Start, point2);
-    }
-
-    public Path path3() {
-        return Paths.line(point2, point3).constant(point3);
-    }
-
-    public Path path4() {
-        return Paths.line(point3, point4).constant(point4);
-    }
-
-    public Command intake_direction(double power) {
-        return Command.build()
-                .setStart(() -> intake.rotate(power));
     }
 }
