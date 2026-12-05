@@ -15,6 +15,7 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
@@ -22,6 +23,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 public class Auto extends LinearOpMode {
 
     private Follower follower;
+    private Intake intake;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -35,6 +37,7 @@ public class Auto extends LinearOpMode {
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
+                intake(1),
                 follow(follower, path1()),
                 follow(follower, path2()),
                 follow(follower, path3()),
@@ -48,6 +51,8 @@ public class Auto extends LinearOpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
+        intake = new Intake();
+        intake.init(hardwareMap);
 
         waitForStart();
         schedule(autoRoutine());
@@ -83,5 +88,10 @@ public class Auto extends LinearOpMode {
 
     public Path path4() {
         return Paths.line(point3, point4).constant(point4);
+    }
+
+    public static Command intake(double power) {
+        return Command.build()
+                .setStart(() -> intake(power));
     }
 }
