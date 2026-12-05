@@ -7,10 +7,6 @@ import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
 import com.arcrobotics.ftclib.geometry.Translation2d;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-
-
-
 
 
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp (name="dont use this")
@@ -89,19 +85,19 @@ public class shooterTeleop extends OpMode {
 
         X.whenPressed(() ->
         {
-            Constants.robotPos = Constants.robotPos.plus(new Translation2d(-1, 0));
+            TurretConstants.robotPos = TurretConstants.robotPos.plus(new Translation2d(-1, 0));
         });
         B.whenPressed(() ->
         {
-            Constants.robotPos = Constants.robotPos.plus(new Translation2d(1, 0));
+            TurretConstants.robotPos = TurretConstants.robotPos.plus(new Translation2d(1, 0));
         });
         Y.whenPressed(() ->
         {
-            Constants.robotPos = Constants.robotPos.plus(new Translation2d(0, 1));
+            TurretConstants.robotPos = TurretConstants.robotPos.plus(new Translation2d(0, 1));
         });
         A.whenPressed(() ->
         {
-            Constants.robotPos = Constants.robotPos.plus(new Translation2d(0, -1));
+            TurretConstants.robotPos = TurretConstants.robotPos.plus(new Translation2d(0, -1));
         });
     }
 

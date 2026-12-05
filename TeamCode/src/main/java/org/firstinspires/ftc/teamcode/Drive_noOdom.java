@@ -134,8 +134,8 @@ public class Drive_noOdom {
         //Constants.robotPos = odometry.getPose().getTranslation();
         //Constants.robotRotation = new Rotation2d(imu.getRobotYawPitchRollAngles().getYaw());
 
-        telemetry.addData("robot position", Constants.robotPos);
-        telemetry.addData("robot position", Constants.robotRotation);
+        telemetry.addData("robot position", TurretConstants.robotPos);
+        telemetry.addData("robot position", TurretConstants.robotRotation);
 
     }
 }
