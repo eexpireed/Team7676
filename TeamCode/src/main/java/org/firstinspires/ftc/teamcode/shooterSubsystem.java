@@ -215,7 +215,7 @@ public class shooterSubsystem extends SubsystemBase {
     public void runEncoderPID()
     {
         double angle = Math.atan2(cellToRobot.getY(), cellToRobot.getX()) + TurretConstants.robotRotation.getRadians() - TurretConstants.turretOffset;
-        desiredAngle = Math.atan2(cellToRobot.getY(), cellToRobot.getX()) + TurretConstants.robotRotation.getRadians() - TurretConstants.turretOffset;
+        //desiredAngle = Math.atan2(cellToRobot.getY(), cellToRobot.getX()) + TurretConstants.robotRotation.getRadians() - TurretConstants.turretOffset;
 
         double absAngle = Math.abs(angle);
         double remainder = absAngle % Math.PI;

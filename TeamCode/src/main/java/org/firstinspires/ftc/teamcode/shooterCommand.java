@@ -54,18 +54,9 @@ public class shooterCommand extends CommandBase {
                 shooter.runLimelightPID();
                 break;
         }
-        if (gamepad.aWasPressed())
-        {
-            flywheelOn = !flywheelOn;
-        }
-        if (flywheelOn)
-        {
-            shooter.runFlywheel();
-        }
-        else
-        {
-            shooter.flywheelMotor.setPower(0);
-        }
+
+        shooter.runFlywheel();
+
         shooter.calculateHood();
     }
 
