@@ -64,6 +64,7 @@ public class shooterSubsystem extends SubsystemBase {
         turretMotor = hardwareMap.get(DcMotor.class, "turretMotor");
         cameraPID.setSetPoint(0);
         Constants.servoOffset = servoLeft.getPosition();
+        //velocityPID.setSetPoint(4400);
     }
 
     public void activateLimelight()
@@ -211,6 +212,7 @@ public class shooterSubsystem extends SubsystemBase {
     {
         double angle = Math.atan2(cellToRobot.getY(), cellToRobot.getX()) - Constants.robotRotation.getRadians() - Constants.turretLimit;
 
+
         angle = angle % Constants.turretLimit;
         angle = Math.min(Constants.turretMax, Math.max(angle, Constants.turretMin));
 
@@ -240,7 +242,6 @@ public class shooterSubsystem extends SubsystemBase {
         telemetry.addData("current velocity", flywheelMotor.getVelocity() / 7);
 
         telemetry.addData("vel PID", velocityPID.calculate(flywheelMotor.getVelocity()));
-
 
     }
 
@@ -298,6 +299,7 @@ public class shooterSubsystem extends SubsystemBase {
 
     public void turnHood(double output)
     {
+        servoPos = servoLeft.getPosition();
         telemetry.addData("servo", servoPos);
         telemetry.addData("servo2", servoLeft.getPosition());
         if (servoPos + 0.01 * output < 192/360)

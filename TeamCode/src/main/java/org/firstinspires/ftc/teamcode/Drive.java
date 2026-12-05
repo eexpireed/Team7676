@@ -83,12 +83,13 @@ public class Drive {
         backRightDrive = hMap.get(DcMotor.class, "back_right_drive");
         this.telemetry = telemetry;
         imu = hMap.get(IMU.class, "imu");
-
         IMU.Parameters parameters = new IMU.Parameters(new RevHubOrientationOnRobot(
                 RevHubOrientationOnRobot.LogoFacingDirection.FORWARD,
                 RevHubOrientationOnRobot.UsbFacingDirection.RIGHT));
         // Without this, the REV Hub's orientation is assumed to be logo up / USB forward
         imu.initialize(parameters);
+
+
 
         horizontalEncoder = hMap.get(DcMotor.class, "horizontalEncoder");
         // 0 horizontal
@@ -106,8 +107,7 @@ public class Drive {
         //backLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         //backRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        odometry = new HolonomicOdometry(() -> frontLeftDrive.getCurrentPosition(), () -> frontLeftDrive.getCurrentPosition(), () -> frontRightDrive.getCurrentPosition(), 13.5, 5);
-        odometry.updatePose(Constants.startingPose);
+
     }
 
     public void move(double forward, double right, double rotate) {
@@ -137,7 +137,6 @@ public class Drive {
         backLeftDrive.setPower(maxSpeed * (backLeftPower / maxPower));
         backRightDrive.setPower(maxSpeed * (backRightPower / maxPower));
 
-        odometry.updatePose();
 
         Constants.robotPos = odometry.getPose().getTranslation();
         Constants.robotRotation = new Rotation2d(imu.getRobotYawPitchRollAngles().getYaw());
