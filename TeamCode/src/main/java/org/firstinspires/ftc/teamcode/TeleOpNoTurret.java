@@ -43,12 +43,11 @@ public class TeleOpNoTurret extends OpMode {
         drive.move(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
 
 
-        //if (gamepad1.right_trigger_pressed) {
-          //  transfer.rotate(0.8);
-        //} else {
-          //  transfer.rotate(0);
-        //}
-
+        if (gamepad1.right_trigger_pressed) {
+            transfer.rotate(80/270);
+        } else {
+            transfer.rotate(0);
+        }
     }
 }
 

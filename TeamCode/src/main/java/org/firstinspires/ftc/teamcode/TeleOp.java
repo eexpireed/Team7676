@@ -13,7 +13,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 public class TeleOp extends OpMode {
 
     private Intake intake;
-    private Pushback pushback;
     private Transfer transfer;
     private Drive drive;
 
@@ -40,13 +39,11 @@ public class TeleOp extends OpMode {
 
         drive = new Drive();
         intake = new Intake();
-        //pushback = new Pushback();
         transfer = new Transfer();
         transfer.init(hardwareMap, telemetry);
 
         drive.init(hardwareMap, telemetry);
         intake.init(hardwareMap);
-        //pushback.init(hardwareMap);
     }
 
     @Override
@@ -62,7 +59,7 @@ public class TeleOp extends OpMode {
         }
 
         if (gamepad1.right_trigger_pressed) {
-            transfer.rotate(0.8);
+            transfer.rotate(80/270);
         } else {
             transfer.rotate(0);
         }

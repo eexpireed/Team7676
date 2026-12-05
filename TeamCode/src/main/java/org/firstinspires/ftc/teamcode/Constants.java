@@ -50,6 +50,7 @@ public class Constants {
     public static double turretMin = 0;
 
     public static double turretMax = Math.PI * 2 * 0.5;
+    public static double deadwheelCircumf = 1; //in
 
     public enum TurretRunMode
     {

@@ -29,6 +29,7 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.arcrobotics.ftclib.geometry.Rotation2d;
+import com.arcrobotics.ftclib.kinematics.DifferentialOdometry;
 import com.arcrobotics.ftclib.kinematics.HolonomicOdometry;
 import com.arcrobotics.ftclib.kinematics.Odometry;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
@@ -65,7 +66,9 @@ public class Drive {
     private DcMotor backLeftDrive;
     private DcMotor backRightDrive;
     private DcMotor horizontalEncoder;
-    private HolonomicOdometry odometry;
+    private Odometry odometry;
+
+
 
     Telemetry telemetry;
 
@@ -88,6 +91,8 @@ public class Drive {
         imu.initialize(parameters);
 
         horizontalEncoder = hMap.get(DcMotor.class, "horizontalEncoder");
+        // 0 horizontal
+        // 1 vertical
 
         // We set the left motors in reverse which is needed for drive trains where the left
         // motors are opposite to the right ones.
@@ -101,9 +106,10 @@ public class Drive {
         //backLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         //backRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        odometry = new HolonomicOdometry(() -> frontLeftDrive.getCurrentPosition(), () -> frontRightDrive.getCurrentPosition(), () -> horizontalEncoder.getCurrentPosition(), 13.5, 5);
+        odometry = new HolonomicOdometry(() -> frontLeftDrive.getCurrentPosition(), () -> frontLeftDrive.getCurrentPosition(), () -> frontRightDrive.getCurrentPosition(), 13.5, 5);
         odometry.updatePose(Constants.startingPose);
     }
+
     public void move(double forward, double right, double rotate) {
         // This calculates the power needed for each wheel based on the amount of forward,
         // strafe right, and rotate
