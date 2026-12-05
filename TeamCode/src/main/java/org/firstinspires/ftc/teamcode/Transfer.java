@@ -7,7 +7,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class Transfer {
 
-    private Servo transferServo = null; //transfer is 5
+    public Servo transferServo = null; //transfer is 5
 
     Telemetry telemetry;
     public void init(HardwareMap hMap, Telemetry telemetry) {

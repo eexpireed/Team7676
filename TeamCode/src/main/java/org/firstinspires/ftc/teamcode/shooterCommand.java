@@ -1,8 +1,10 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.arcrobotics.ftclib.command.CommandBase;
+import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
+import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
@@ -15,11 +17,16 @@ public class shooterCommand extends CommandBase {
 
     private Telemetry telemetry;
 
+    private Gamepad gamepad;
 
-    public shooterCommand(shooterSubsystem shooter, Telemetry telemetry) {
+    private boolean flywheelOn = false;
+
+
+    public shooterCommand(shooterSubsystem shooter, Telemetry telemetry, Gamepad gamepad) {
         this.shooter = shooter;
         addRequirements(shooter);
         this.telemetry = telemetry;
+        this.gamepad = gamepad;
     }
 
     public void initialize()
@@ -47,7 +54,18 @@ public class shooterCommand extends CommandBase {
                 shooter.runLimelightPID();
                 break;
         }
-        //shooter.runFlywheel();
+        if (gamepad.aWasPressed())
+        {
+            flywheelOn = !flywheelOn;
+        }
+        if (flywheelOn)
+        {
+            shooter.runFlywheel();
+        }
+        else
+        {
+            shooter.flywheelMotor.setPower(0);
+        }
         shooter.calculateHood();
     }
 

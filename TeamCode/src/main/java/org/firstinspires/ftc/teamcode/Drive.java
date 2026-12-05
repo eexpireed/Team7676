@@ -31,6 +31,7 @@ package org.firstinspires.ftc.teamcode;
 import com.arcrobotics.ftclib.drivebase.MecanumDrive;
 import com.arcrobotics.ftclib.geometry.Rotation2d;
 import com.arcrobotics.ftclib.geometry.Translation2d;
+import com.arcrobotics.ftclib.hardware.motors.Motor;
 import com.arcrobotics.ftclib.kinematics.HolonomicOdometry;
 import com.arcrobotics.ftclib.kinematics.Odometry;
 import com.pedropathing.math.Pose;
@@ -64,10 +65,10 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 //Disabled
 public class Drive {
     // This declares the four motors needed
-    private DcMotor frontLeftDrive;
-    private DcMotor frontRightDrive;
-    private DcMotor backLeftDrive;
-    private DcMotor backRightDrive;
+    private Motor frontLeftDrive;
+    private Motor frontRightDrive;
+    private Motor backLeftDrive;
+    private Motor backRightDrive;
     private DcMotor horizontalEncoder;
     public MecanumDrive mecanumDrive;
 
@@ -80,10 +81,18 @@ public class Drive {
 
 
     public void init(HardwareMap hMap, Telemetry telemetry) {
-        frontLeftDrive = hMap.get(DcMotor.class, "front_left_drive");
-        frontRightDrive = hMap.get(DcMotor.class, "front_right_drive");
-        backLeftDrive = hMap.get(DcMotor.class, "back_left_drive");
-        backRightDrive = hMap.get(DcMotor.class, "back_right_drive");
+        frontLeftDrive = new Motor(hMap, "front_left_drive", Motor.GoBILDA.RPM_1620);
+        frontRightDrive = new Motor(hMap, "front_right_drive", Motor.GoBILDA.RPM_1620);
+        backLeftDrive = new Motor(hMap, "back_left_drive", Motor.GoBILDA.RPM_1620);
+        backRightDrive = new Motor(hMap, "back_right_drive", Motor.GoBILDA.RPM_1620);
+
+        mecanumDrive = new MecanumDrive(
+                frontLeftDrive,
+                frontRightDrive,
+                backLeftDrive,
+                backRightDrive
+        );
+
         this.telemetry = telemetry;
         imu = hMap.get(IMU.class, "imu");
 
@@ -99,8 +108,8 @@ public class Drive {
 
         // We set the left motors in reverse which is needed for drive trains where the left
         // motors are opposite to the right ones.
-        backRightDrive.setDirection(DcMotor.Direction.REVERSE);
-        frontRightDrive.setDirection(DcMotor.Direction.REVERSE);
+        //backRightDrive.setDirection(DcMotor.Direction.REVERSE);
+        //frontRightDrive.setDirection(DcMotor.Direction.REVERSE);
 
         // This uses RUN_USING_ENCODER to be more accurate. If you don't have the encoder
         // wires, you should remove these
@@ -112,7 +121,7 @@ public class Drive {
 
         //odometry = new HolonomicOdometry(() -> frontLeftDrive.getCurrentPosition(), () -> frontLeftDrive.getCurrentPosition(), () -> frontRightDrive.getCurrentPosition(), 13.5, 5);
         localizer.reset();
-        localizer.setPose(new Pose(-72+9, -72+9));
+        localizer.setPose(new Pose(-72+9, -72+9)); //units are in inches
 
     }
 
@@ -145,10 +154,10 @@ public class Drive {
         // We multiply by maxSpeed so that it can be set lower for outreaches
         // When a young child is driving the robot, we may not want to allow full
         // speed.
-        frontLeftDrive.setPower(maxSpeed * (frontLeftPower / maxPower));
-        frontRightDrive.setPower(maxSpeed * (frontRightPower / maxPower));
-        backLeftDrive.setPower(maxSpeed * (backLeftPower / maxPower));
-        backRightDrive.setPower(maxSpeed * (backRightPower / maxPower));
+        //frontLeftDrive.setPower(maxSpeed * (frontLeftPower / maxPower));
+        //frontRightDrive.setPower(maxSpeed * (frontRightPower / maxPower));
+       // backLeftDrive.setPower(maxSpeed * (backLeftPower / maxPower));
+        //backRightDrive.setPower(maxSpeed * (backRightPower / maxPower));
 
 
         localizer.update();

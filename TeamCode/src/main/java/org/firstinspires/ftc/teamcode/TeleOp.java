@@ -10,7 +10,7 @@ import com.arcrobotics.ftclib.kinematics.Odometry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-@com.qualcomm.robotcore.eventloop.opmode.TeleOp (name="TeleOp")
+@com.qualcomm.robotcore.eventloop.opmode.TeleOp (name="TeleOp Blue")
 public class TeleOp extends OpMode {
 
     private Intake intake;
@@ -45,20 +45,25 @@ public class TeleOp extends OpMode {
         intake.init(hardwareMap);
 
         shooter = new shooterSubsystem(hardwareMap, telemetry);
-        shooterCommand shootCommand = new shooterCommand(shooter, telemetry);
+        shooter.cellIDs_1 = TurretConstants.cellIDs_B1;
+        shooter.cellIDs_2 = TurretConstants.cellIDs_B2;
+        shooter.cellPosition_1 = TurretConstants.B1_up;
+        shooter.cellPosition_1 = TurretConstants.B2_up;
+
+
+
+        shooterCommand shootCommand = new shooterCommand(shooter, telemetry, gamepad1);
         shooter.setDefaultCommand(shootCommand);
     }
 
     @Override
     public void loop() {
+        telemetry.addData("transfer servo", transfer.transferServo.getPosition());
         driveOp.readButtons();
         CommandScheduler.getInstance().run();
 
         drive.move(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
 
-        if (gamepad1.aWasPressed()) {
-            TurretConstants.turretCPR += 0.1;
-        }
 
         if (gamepad1.left_trigger_pressed) {
             intake.rotate(.8);
@@ -69,7 +74,7 @@ public class TeleOp extends OpMode {
         }
 
         if (gamepad1.right_trigger_pressed) {
-            transfer.rotate(80/270);
+            transfer.rotate(190/270);
         } else {
             transfer.rotate(0);
         }

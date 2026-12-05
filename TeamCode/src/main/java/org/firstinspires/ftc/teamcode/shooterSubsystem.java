@@ -26,6 +26,7 @@ public class shooterSubsystem extends SubsystemBase {
     public int validIDCount_1;
     public int validIDCount_2;
     public double cellDistance;
+
     public Telemetry telemetry;
 
     KalmanFilter kalman;
@@ -38,7 +39,7 @@ public class shooterSubsystem extends SubsystemBase {
     public double encoderI = 0.5;
 
     PIDController velocityPID = new PIDController(0.1, 0, 0.1);
-    PIDController encoderPID = new PIDController(1.6, 1, 0.1);
+    PIDController encoderPID = new PIDController(1.25, 0, 0.1);
     // Tries to turn the turret towards the bucket using the angle of the
     // motor amd the position of the robot
     PIDController cameraPID = new PIDController(-0.05, 0, 0);
@@ -63,7 +64,7 @@ public class shooterSubsystem extends SubsystemBase {
         turretMotor = hardwareMap.get(DcMotor.class, "turretMotor");
         cameraPID.setSetPoint(0);
         TurretConstants.servoOffset = servoLeft.getPosition();
-        //velocityPID.setSetPoint(4400);
+        //setVelocity(4400 * 60 * 7);
     }
 
     public void activateLimelight()
@@ -85,6 +86,7 @@ public class shooterSubsystem extends SubsystemBase {
         // tan * adjacent = cellHeight
         // adjacent = cellHeight / tan
         return TurretConstants.cellHeight / tan;
+
     }
     public TurretConstants.TurretRunMode runLimelightPID()
     {
@@ -209,9 +211,12 @@ public class shooterSubsystem extends SubsystemBase {
     }
 
     //200 becomes -160
+    double desiredAngle;
     public void runEncoderPID()
     {
         double angle = Math.atan2(cellToRobot.getY(), cellToRobot.getX()) + TurretConstants.robotRotation.getRadians() - TurretConstants.turretOffset;
+        desiredAngle = Math.atan2(cellToRobot.getY(), cellToRobot.getX()) + TurretConstants.robotRotation.getRadians() - TurretConstants.turretOffset;
+
         double absAngle = Math.abs(angle);
         double remainder = absAngle % Math.PI;
         double sign = Math.signum(angle);
@@ -239,12 +244,16 @@ public class shooterSubsystem extends SubsystemBase {
 
     public Rotation2d getTurretPosition()
     {
-        return new Rotation2d(turretMotor.getCurrentPosition() / TurretConstants.turretCPR * 6.28 * 2.57);
+
+        //496.435406345 ticks = 180 degrees = pi
+        // 992.87081269 ticks = full rotation
+        // try * 1.00718037757?
+        return new Rotation2d((turretMotor.getCurrentPosition()) / TurretConstants.turretCPR * 6.28 * 2.57);
     }
 
 
     public void runFlywheel() {
-        flywheelMotor.setPower(velocityPID.calculate(flywheelMotor.getVelocity()) + TurretConstants.ff);
+        flywheelMotor.setPower(velocityPID.calculate(flywheelMotor.getVelocity()) * 0 + TurretConstants.ff);
         telemetry.addData("current velocity", flywheelMotor.getVelocity() / 7);
 
         telemetry.addData("vel PID", velocityPID.calculate(flywheelMotor.getVelocity()));
@@ -321,5 +330,6 @@ public class shooterSubsystem extends SubsystemBase {
         cellToRobot = new Translation2d(
                 TurretConstants.cellPos.getX() - TurretConstants.robotPos.getX(),
                 TurretConstants.cellPos.getY() - TurretConstants.robotPos.getY());
+
     }
 }
