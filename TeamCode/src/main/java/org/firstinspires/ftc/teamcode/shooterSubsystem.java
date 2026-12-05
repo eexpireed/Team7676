@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.arcrobotics.ftclib.command.SubsystemBase;
 import com.arcrobotics.ftclib.controller.PIDController;
+import com.arcrobotics.ftclib.drivebase.MecanumDrive;
 import com.arcrobotics.ftclib.geometry.Rotation2d;
 import com.arcrobotics.ftclib.geometry.Translation2d;
 import com.qualcomm.hardware.limelightvision.LLResult;
@@ -13,36 +14,34 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.opencv.video.KalmanFilter;
 
 import java.util.List;
 
 public class shooterSubsystem extends SubsystemBase {
-
-
     public static int[] cellIDs_1 = TurretConstants.cellIDs_R1;
     public static int[] cellIDs_2 = TurretConstants.cellIDs_R2;
-
     public static Translation2d cellPosition_1 = TurretConstants.R1_up;
     public static Translation2d cellPosition_2 = TurretConstants.R2_up;
-
     public int validIDCount_1;
     public int validIDCount_2;
     public double cellDistance;
     public Telemetry telemetry;
+
+    KalmanFilter kalman;
     public double velocityP;
     public double velocityI;
     public double servoPos;
+
     public Translation2d cellToRobot;
     public double encoderP = 3;
     public double encoderI = 0.5;
 
     PIDController velocityPID = new PIDController(0.1, 0, 0.1);
-    PIDController encoderPID = new PIDController(2, 0, 0.1);
+    PIDController encoderPID = new PIDController(1.6, 1, 0.1);
     // Tries to turn the turret towards the bucket using the angle of the
     // motor amd the position of the robot
     PIDController cameraPID = new PIDController(-0.05, 0, 0);
-
-
     public Servo servoLeft;
     public Servo servoRight;
     public DcMotorEx flywheelMotor;
@@ -64,6 +63,7 @@ public class shooterSubsystem extends SubsystemBase {
         turretMotor = hardwareMap.get(DcMotor.class, "turretMotor");
         cameraPID.setSetPoint(0);
         TurretConstants.servoOffset = servoLeft.getPosition();
+        //velocityPID.setSetPoint(4400);
     }
 
     public void activateLimelight()
@@ -90,7 +90,7 @@ public class shooterSubsystem extends SubsystemBase {
     {
         if (getTurretPosition().getRadians() > TurretConstants.turretLimit)
         {
-            runMode = TurretConstants.TurretRunMode.RESET_MODE;
+            //runMode = TurretConstants.TurretRunMode.RESET_MODE;
         }
         LLResult result = getLatestResult();
         List<LLResultTypes.FiducialResult> fiducials = result.getFiducialResults();
@@ -207,12 +207,20 @@ public class shooterSubsystem extends SubsystemBase {
             runMode = TurretConstants.TurretRunMode.LIMELIGHT_MODE;
         }
     }
+
+    //200 becomes -160
     public void runEncoderPID()
     {
-        double angle = Math.atan2(cellToRobot.getY(), cellToRobot.getX()) - TurretConstants.robotRotation.getRadians() - TurretConstants.turretLimit;
-
-        angle = angle % TurretConstants.turretLimit;
-        angle = Math.min(TurretConstants.turretMax, Math.max(angle, TurretConstants.turretMin));
+        double angle = Math.atan2(cellToRobot.getY(), cellToRobot.getX()) + TurretConstants.robotRotation.getRadians() - TurretConstants.turretOffset;
+        double absAngle = Math.abs(angle);
+        double remainder = absAngle % Math.PI;
+        double sign = Math.signum(angle);
+        if (absAngle > Math.PI)
+        {
+            angle = -sign * (Math.PI - remainder);
+        }
+        //angle = Math.min(TurretConstants.turretMax, Math.max(angle, TurretConstants.turretMin));
+        telemetry.addData("angle", angle);
 
         encoderPID.setSetPoint(angle);
 
@@ -231,7 +239,7 @@ public class shooterSubsystem extends SubsystemBase {
 
     public Rotation2d getTurretPosition()
     {
-        return new Rotation2d(turretMotor.getCurrentPosition() / TurretConstants.turretCPR * 6.28);
+        return new Rotation2d(turretMotor.getCurrentPosition() / TurretConstants.turretCPR * 6.28 * 2.57);
     }
 
 
@@ -240,7 +248,6 @@ public class shooterSubsystem extends SubsystemBase {
         telemetry.addData("current velocity", flywheelMotor.getVelocity() / 7);
 
         telemetry.addData("vel PID", velocityPID.calculate(flywheelMotor.getVelocity()));
-
 
     }
 
@@ -280,7 +287,7 @@ public class shooterSubsystem extends SubsystemBase {
         {
             cellDistance = cellToRobot.getDistance(new Translation2d(0, 0));
         }
-        double desiredShotAngle = Math.atan(TurretConstants.cellHeight / cellDistance) + Math.PI / 12;
+        double desiredShotAngle = Math.atan(TurretConstants.cellHeight / cellDistance) + TurretConstants.hoodAngleOffset;
         telemetry.addData("desiredShotAngle", desiredShotAngle);
         double desiredServoAngle = (Math.PI / 2 - desiredShotAngle) / 0.52; //scaled to actual range of hood, converted to rotations
         telemetry.addData("desiredServoAngle", desiredServoAngle);
@@ -298,6 +305,7 @@ public class shooterSubsystem extends SubsystemBase {
 
     public void turnHood(double output)
     {
+        servoPos = servoLeft.getPosition();
         telemetry.addData("servo", servoPos);
         telemetry.addData("servo2", servoLeft.getPosition());
         if (servoPos + 0.01 * output < 192/360)

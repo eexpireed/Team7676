@@ -28,9 +28,13 @@
  */
 package org.firstinspires.ftc.teamcode;
 
+import com.arcrobotics.ftclib.drivebase.MecanumDrive;
 import com.arcrobotics.ftclib.geometry.Rotation2d;
+import com.arcrobotics.ftclib.geometry.Translation2d;
 import com.arcrobotics.ftclib.kinematics.HolonomicOdometry;
 import com.arcrobotics.ftclib.kinematics.Odometry;
+import com.pedropathing.math.Pose;
+import com.pedropathing.revhub.localizers.TwoWheelLocalizer;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -39,6 +43,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 /*
  * This OpMode illustrates how to program your robot to drive field relative.  This means
@@ -54,8 +60,8 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
  * Remove or comment out the @Disabled line to add this OpMode to the Driver Station OpMode list
  *
  */
-@TeleOp(name = "Robot: Field Relative Mecanum Drive", group = "Robot")
-@Disabled
+//@TeleOp(name = "Robot: Field Relative Mecanum Drive", group = "Robot")
+//Disabled
 public class Drive {
     // This declares the four motors needed
     private DcMotor frontLeftDrive;
@@ -63,10 +69,10 @@ public class Drive {
     private DcMotor backLeftDrive;
     private DcMotor backRightDrive;
     private DcMotor horizontalEncoder;
-    private Odometry odometry;
+    public MecanumDrive mecanumDrive;
 
 
-
+    TwoWheelLocalizer localizer;
     Telemetry telemetry;
 
     // This declares the IMU needed to get the current direction the robot is facing
@@ -102,14 +108,24 @@ public class Drive {
         //frontRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         //backLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         //backRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        localizer = new TwoWheelLocalizer(hMap, Constants.localizerConfig);
 
-        odometry = new HolonomicOdometry(() -> frontLeftDrive.getCurrentPosition(), () -> frontLeftDrive.getCurrentPosition(), () -> frontRightDrive.getCurrentPosition(), 13.5, 5);
-        odometry.updatePose(TurretConstants.startingPose);
+        //odometry = new HolonomicOdometry(() -> frontLeftDrive.getCurrentPosition(), () -> frontLeftDrive.getCurrentPosition(), () -> frontRightDrive.getCurrentPosition(), 13.5, 5);
+        localizer.reset();
+        localizer.setPose(new Pose(-72+9, -72+9));
+
     }
 
     public void move(double forward, double right, double rotate) {
         // This calculates the power needed for each wheel based on the amount of forward,
         // strafe right, and rotate
+        mecanumDrive.driveFieldCentric(right, forward, rotate, imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES));
+    }
+
+    public void oldMove(double forward, double right, double rotate) {
+        // This calculates the power needed for each wheel based on the amount of forward,
+        // strafe right, and rotate
+        mecanumDrive.driveFieldCentric(right, forward, rotate, imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES));
         double frontLeftPower = forward + right + rotate;
         double frontRightPower = forward - right - rotate;
         double backRightPower = forward + right - rotate;
@@ -134,10 +150,15 @@ public class Drive {
         backLeftDrive.setPower(maxSpeed * (backLeftPower / maxPower));
         backRightDrive.setPower(maxSpeed * (backRightPower / maxPower));
 
-        odometry.updatePose();
 
-        TurretConstants.robotPos = odometry.getPose().getTranslation();
-        TurretConstants.robotRotation = new Rotation2d(imu.getRobotYawPitchRollAngles().getYaw());
+        localizer.update();
+
+        TurretConstants.robotPos =
+                new Translation2d(
+                        localizer.state().pose().x(),
+                        localizer.state().pose().y()
+                );
+        TurretConstants.robotRotation = new Rotation2d(localizer.state().pose().heading());
 
         telemetry.addData("robot position", TurretConstants.robotPos);
         telemetry.addData("robot position", TurretConstants.robotRotation);

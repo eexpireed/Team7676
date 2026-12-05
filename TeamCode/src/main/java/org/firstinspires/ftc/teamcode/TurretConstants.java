@@ -30,6 +30,9 @@ public class TurretConstants {
 
     public static double servoOffset = 0;
 
+    public static double hoodAngleOffset = Math.PI / 7;
+
+
     public static double ff = 0.95;
 
     public static Rotation2d robotRotation = new Rotation2d();
@@ -38,9 +41,9 @@ public class TurretConstants {
 
     public static double cellHeight = 4.9; //feet;
     //1.35 meters //1.5 meters
-    public static double turretCPR = 24 * 3.33 * 5.23 * 5.23;
+    public static double turretCPR = 28 * 3.33 * 5.23 * 5.23;
 
-    public static double turretOffset = 0; // degrees
+    public static double turretOffset = 0; // radians
 
 
     public static double limelightAngle = 70; //deg
@@ -49,7 +52,7 @@ public class TurretConstants {
 
     public static double turretMin = 0;
 
-    public static double turretMax = Math.PI * 2 * 0.5;
+    public static double turretMax = Math.PI * 2;
     public static double deadwheelCircumf = 1; //in
 
     public enum TurretRunMode
