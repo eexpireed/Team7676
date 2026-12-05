@@ -15,7 +15,6 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
@@ -37,7 +36,7 @@ public class Auto extends LinearOpMode {
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                intake(1),
+                intake_direction(1),
                 follow(follower, path1()),
                 follow(follower, path2()),
                 follow(follower, path3()),
@@ -90,8 +89,8 @@ public class Auto extends LinearOpMode {
         return Paths.line(point3, point4).constant(point4);
     }
 
-    public static Command intake(double power) {
+    public Command intake_direction(double power) {
         return Command.build()
-                .setStart(() -> intake(power));
+                .setStart(() -> intake.rotate(power));
     }
 }
