@@ -224,6 +224,8 @@ public class shooterSubsystem extends SubsystemBase {
         {
             angle = -sign * (Math.PI - remainder);
         }
+
+
         //angle = Math.min(TurretConstants.turretMax, Math.max(angle, TurretConstants.turretMin));
         telemetry.addData("angle", angle);
 
@@ -248,15 +250,15 @@ public class shooterSubsystem extends SubsystemBase {
         //496.435406345 ticks = 180 degrees = pi
         // 992.87081269 ticks = full rotation
         // try * 1.00718037757?
-        return new Rotation2d((turretMotor.getCurrentPosition()) / TurretConstants.turretCPR * 6.28 * 2.57);
+        return new Rotation2d(turretMotor.getCurrentPosition() / TurretConstants.turretCPR * 6.28 * 2.57);
     }
 
 
     public void runFlywheel() {
-        flywheelMotor.setPower(velocityPID.calculate(flywheelMotor.getVelocity()) * 0 + TurretConstants.ff);
+        flywheelMotor.setPower(1);
         telemetry.addData("current velocity", flywheelMotor.getVelocity() / 7);
 
-        telemetry.addData("vel PID", velocityPID.calculate(flywheelMotor.getVelocity()));
+        //telemetry.addData("vel PID", velocityPID.calculate(flywheelMotor.getVelocity()));
 
     }
 
@@ -307,7 +309,7 @@ public class shooterSubsystem extends SubsystemBase {
     }
     public void setHood(double output)
     {
-        output = output + TurretConstants.servoOffset;
+        //output = output + TurretConstants.servoOffset;
         servoLeft.setPosition(output);
         servoRight.setPosition(-output);
     }
@@ -317,10 +319,18 @@ public class shooterSubsystem extends SubsystemBase {
         servoPos = servoLeft.getPosition();
         telemetry.addData("servo", servoPos);
         telemetry.addData("servo2", servoLeft.getPosition());
-        if (servoPos + 0.01 * output < 192/360)
+        if (Math.signum(output) == 1)
+        {
+            if (servoPos + 0.01 * output < 192/360)
+            {
+                servoPos += 0.01 * output;
+            }
+        }
+        else
         {
             servoPos += 0.01 * output;
         }
+
         setHood(servoPos);
     }
 

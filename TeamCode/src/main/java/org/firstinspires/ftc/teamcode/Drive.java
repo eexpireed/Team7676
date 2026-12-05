@@ -65,12 +65,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 //Disabled
 public class Drive {
     // This declares the four motors needed
-    private Motor frontLeftDrive;
-    private Motor frontRightDrive;
-    private Motor backLeftDrive;
-    private Motor backRightDrive;
-    private DcMotor horizontalEncoder;
-    public MecanumDrive mecanumDrive;
+
 
 
     TwoWheelLocalizer localizer;
@@ -79,19 +74,20 @@ public class Drive {
     // This declares the IMU needed to get the current direction the robot is facing
     IMU imu;
 
+    private DcMotor frontLeftDrive;
+    private DcMotor frontRightDrive;
+    private DcMotor backLeftDrive;
+    private DcMotor backRightDrive;
+    private DcMotor horizontalEncoder;
+    private HolonomicOdometry odometry;
+
+
 
     public void init(HardwareMap hMap, Telemetry telemetry) {
-        frontLeftDrive = new Motor(hMap, "front_left_drive", Motor.GoBILDA.RPM_1620);
-        frontRightDrive = new Motor(hMap, "front_right_drive", Motor.GoBILDA.RPM_1620);
-        backLeftDrive = new Motor(hMap, "back_left_drive", Motor.GoBILDA.RPM_1620);
-        backRightDrive = new Motor(hMap, "back_right_drive", Motor.GoBILDA.RPM_1620);
-
-        mecanumDrive = new MecanumDrive(
-                frontLeftDrive,
-                frontRightDrive,
-                backLeftDrive,
-                backRightDrive
-        );
+        frontLeftDrive = hMap.get(DcMotor.class, "front_left_drive");
+        frontRightDrive = hMap.get(DcMotor.class, "front_right_drive");
+        backLeftDrive = hMap.get(DcMotor.class, "back_left_drive");
+        backRightDrive = hMap.get(DcMotor.class, "back_right_drive");
 
         this.telemetry = telemetry;
         imu = hMap.get(IMU.class, "imu");
@@ -103,13 +99,11 @@ public class Drive {
         imu.initialize(parameters);
 
         //horizontalEncoder = hMap.get(DcMotor.class, "horizontalEncoder");
-        // 0 horizontal
-        // 1 vertical
 
         // We set the left motors in reverse which is needed for drive trains where the left
         // motors are opposite to the right ones.
-        //backRightDrive.setDirection(DcMotor.Direction.REVERSE);
-        //frontRightDrive.setDirection(DcMotor.Direction.REVERSE);
+        backRightDrive.setDirection(DcMotor.Direction.REVERSE);
+        frontRightDrive.setDirection(DcMotor.Direction.REVERSE);
 
         // This uses RUN_USING_ENCODER to be more accurate. If you don't have the encoder
         // wires, you should remove these
@@ -117,24 +111,30 @@ public class Drive {
         //frontRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         //backLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         //backRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
+        //odometry = new HolonomicOdometry(() -> frontLeftDrive.getCurrentPosition(), () -> frontRightDrive.getCurrentPosition(), () -> horizontalEncoder.getCurrentPosition(), 13.5, 5);
+        //odometry.updatePose(Constants.startingPose);
+        //backLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        //backRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         localizer = new TwoWheelLocalizer(hMap, Constants.localizerConfig);
 
         //odometry = new HolonomicOdometry(() -> frontLeftDrive.getCurrentPosition(), () -> frontLeftDrive.getCurrentPosition(), () -> frontRightDrive.getCurrentPosition(), 13.5, 5);
         localizer.reset();
         localizer.setPose(new Pose(-72+9, -72+9)); //units are in inches
-
     }
+
+
+
+
+
+
+
+
+
 
     public void move(double forward, double right, double rotate) {
         // This calculates the power needed for each wheel based on the amount of forward,
         // strafe right, and rotate
-        mecanumDrive.driveFieldCentric(right, forward, rotate, imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES));
-    }
-
-    public void oldMove(double forward, double right, double rotate) {
-        // This calculates the power needed for each wheel based on the amount of forward,
-        // strafe right, and rotate
-        mecanumDrive.driveFieldCentric(right, forward, rotate, imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES));
         double frontLeftPower = forward + right + rotate;
         double frontRightPower = forward - right - rotate;
         double backRightPower = forward + right - rotate;
@@ -154,23 +154,18 @@ public class Drive {
         // We multiply by maxSpeed so that it can be set lower for outreaches
         // When a young child is driving the robot, we may not want to allow full
         // speed.
-        //frontLeftDrive.setPower(maxSpeed * (frontLeftPower / maxPower));
-        //frontRightDrive.setPower(maxSpeed * (frontRightPower / maxPower));
-       // backLeftDrive.setPower(maxSpeed * (backLeftPower / maxPower));
-        //backRightDrive.setPower(maxSpeed * (backRightPower / maxPower));
-
+        frontLeftDrive.setPower(maxSpeed * (frontLeftPower / maxPower));
+        frontRightDrive.setPower(maxSpeed * (frontRightPower / maxPower));
+        backLeftDrive.setPower(maxSpeed * (backLeftPower / maxPower));
+        backRightDrive.setPower(maxSpeed * (backRightPower / maxPower));
 
         localizer.update();
 
-        TurretConstants.robotPos =
-                new Translation2d(
-                        localizer.state().pose().x(),
-                        localizer.state().pose().y()
-                );
-        TurretConstants.robotRotation = new Rotation2d(localizer.state().pose().heading());
+        TurretConstants.robotPos = new Translation2d(localizer.state().pose().x(), localizer.state().pose().y());
+        TurretConstants.robotRotation = new Rotation2d(imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS));
 
         telemetry.addData("robot position", TurretConstants.robotPos);
-        telemetry.addData("robot position", TurretConstants.robotRotation);
+        telemetry.addData("robot rotation", TurretConstants.robotRotation);
 
     }
 }

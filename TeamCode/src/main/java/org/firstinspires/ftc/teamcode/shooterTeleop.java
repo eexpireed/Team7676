@@ -38,7 +38,7 @@ public class shooterTeleop extends OpMode {
 
 
         shooter = new shooterSubsystem(hardwareMap, telemetry);
-        shooterCommand shootCommand = new shooterCommand(shooter, telemetry, gamepad1);
+        shooterCommand shootCommand = new shooterCommand(shooter, telemetry, gamepad1, gamepad2);
         shooter.setDefaultCommand(shootCommand);
 
         Button A = new GamepadButton(driveOp, GamepadKeys.Button.A);

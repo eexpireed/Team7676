@@ -19,14 +19,17 @@ public class shooterCommand extends CommandBase {
 
     private Gamepad gamepad;
 
+    private Gamepad gamepad2;
+
     private boolean flywheelOn = false;
 
 
-    public shooterCommand(shooterSubsystem shooter, Telemetry telemetry, Gamepad gamepad) {
+    public shooterCommand(shooterSubsystem shooter, Telemetry telemetry, Gamepad gamepad, Gamepad gamepad2) {
         this.shooter = shooter;
         addRequirements(shooter);
         this.telemetry = telemetry;
         this.gamepad = gamepad;
+        this.gamepad2 = gamepad2;
     }
 
     public void initialize()
@@ -55,9 +58,18 @@ public class shooterCommand extends CommandBase {
                 break;
         }
 
-        shooter.runFlywheel();
+        shooter.turnHood(gamepad2.right_stick_y * 0.05);
+        if (gamepad.dpad_up)
+        {
+            shooter.turnHood(0.1);
+        }
+        if (gamepad.dpad_down)
+        {
+            shooter.turnHood(-0.1);
+        }
 
-        shooter.calculateHood();
+
+
     }
 
 

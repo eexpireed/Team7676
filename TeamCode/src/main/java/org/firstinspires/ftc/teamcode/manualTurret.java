@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.arcrobotics.ftclib.command.Command;
+import com.arcrobotics.ftclib.command.CommandBase;
 import com.arcrobotics.ftclib.command.SubsystemBase;
 import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -10,44 +12,22 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
-public class manualTurret extends SubsystemBase {
-    public Servo servoLeft;
-    public Servo servoRight;
-    public DcMotorEx flywheelMotor;
+public class manualTurret extends CommandBase {
 
-    public DcMotor turretMotor;
+    public shooterSubsystem shooter;
 
-    public GamepadEx gamepad2;
-
-    public Telemetry telemetry;
-
-    public manualTurret(HardwareMap hardwareMap, Telemetry telemetry, GamepadEx gamepad2)
+    public Gamepad gamepad;
+    public manualTurret(shooterSubsystem shooter, Gamepad gamepad)
     {
-        this.telemetry = telemetry;
-        this.gamepad2 = gamepad2;
-        servoLeft = hardwareMap.get(Servo.class, "servoLeft");
-        servoRight = hardwareMap.get(Servo.class, "servoRight");
-        flywheelMotor = hardwareMap.get(DcMotorEx.class, "flywheelMotor");
-        turretMotor = hardwareMap.get(DcMotor.class, "turretMotor");
+        this.shooter = shooter;
+        this.gamepad = gamepad;
+        addRequirements(shooter);
     }
 
-    public void turnHood(double output)
-    {
 
-        double servoPos = servoLeft.getPosition();
-        telemetry.addData("servo", servoPos);
-        telemetry.addData("servo2", servoLeft.getPosition());
-        if (servoPos + 0.01 * output < 192/360)
-        {
-            servoPos += 0.01 * output;
-        }
-        servoLeft.setPosition(servoPos);
-        servoRight.setPosition(-output);
-    }
-
-    public void periodic()
+    public void execute()
     {
-        turretMotor.setPower(gamepad2.getLeftX());
-        turnHood(gamepad2.getLeftY() * 0.1);
+        shooter.turretMotor.setPower(gamepad.left_stick_x);
+        shooter.turnHood(gamepad.right_stick_y * 0.1);
     }
 }

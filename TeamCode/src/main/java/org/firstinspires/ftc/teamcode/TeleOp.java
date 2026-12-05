@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.arcrobotics.ftclib.command.Command;
 import com.arcrobotics.ftclib.command.CommandScheduler;
 import com.arcrobotics.ftclib.command.button.Button;
 import com.arcrobotics.ftclib.command.button.GamepadButton;
@@ -52,7 +53,7 @@ public class TeleOp extends OpMode {
 
 
 
-        shooterCommand shootCommand = new shooterCommand(shooter, telemetry, gamepad1);
+        shooterCommand shootCommand = new shooterCommand(shooter, telemetry, gamepad1, gamepad2);
         shooter.setDefaultCommand(shootCommand);
     }
 
@@ -74,10 +75,11 @@ public class TeleOp extends OpMode {
         }
 
         if (gamepad1.right_trigger_pressed) {
-            transfer.rotate(190/270);
+            transfer.rotate(30/360);
         } else {
-            transfer.rotate(0);
+            transfer.rotate(270/360);
         }
+
     }
 }
 
