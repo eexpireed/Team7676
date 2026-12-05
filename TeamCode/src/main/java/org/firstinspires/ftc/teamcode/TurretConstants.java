@@ -4,7 +4,7 @@ import com.arcrobotics.ftclib.geometry.Pose2d;
 import com.arcrobotics.ftclib.geometry.Rotation2d;
 import com.arcrobotics.ftclib.geometry.Translation2d;
 
-public class Constants {
+public class TurretConstants {
 
     public static Translation2d robotPos = new Translation2d(-6,-6);
 

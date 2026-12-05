@@ -29,19 +29,16 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.arcrobotics.ftclib.geometry.Rotation2d;
-import com.arcrobotics.ftclib.kinematics.DifferentialOdometry;
 import com.arcrobotics.ftclib.kinematics.HolonomicOdometry;
 import com.arcrobotics.ftclib.kinematics.Odometry;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 /*
  * This OpMode illustrates how to program your robot to drive field relative.  This means
@@ -83,15 +80,14 @@ public class Drive {
         backRightDrive = hMap.get(DcMotor.class, "back_right_drive");
         this.telemetry = telemetry;
         imu = hMap.get(IMU.class, "imu");
+
         IMU.Parameters parameters = new IMU.Parameters(new RevHubOrientationOnRobot(
                 RevHubOrientationOnRobot.LogoFacingDirection.FORWARD,
                 RevHubOrientationOnRobot.UsbFacingDirection.RIGHT));
         // Without this, the REV Hub's orientation is assumed to be logo up / USB forward
         imu.initialize(parameters);
 
-
-
-        horizontalEncoder = hMap.get(DcMotor.class, "horizontalEncoder");
+        //horizontalEncoder = hMap.get(DcMotor.class, "horizontalEncoder");
         // 0 horizontal
         // 1 vertical
 
@@ -107,7 +103,8 @@ public class Drive {
         //backLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         //backRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-
+        odometry = new HolonomicOdometry(() -> frontLeftDrive.getCurrentPosition(), () -> frontLeftDrive.getCurrentPosition(), () -> frontRightDrive.getCurrentPosition(), 13.5, 5);
+        odometry.updatePose(TurretConstants.startingPose);
     }
 
     public void move(double forward, double right, double rotate) {
@@ -137,12 +134,13 @@ public class Drive {
         backLeftDrive.setPower(maxSpeed * (backLeftPower / maxPower));
         backRightDrive.setPower(maxSpeed * (backRightPower / maxPower));
 
+        odometry.updatePose();
 
-        Constants.robotPos = odometry.getPose().getTranslation();
-        Constants.robotRotation = new Rotation2d(imu.getRobotYawPitchRollAngles().getYaw());
+        TurretConstants.robotPos = odometry.getPose().getTranslation();
+        TurretConstants.robotRotation = new Rotation2d(imu.getRobotYawPitchRollAngles().getYaw());
 
-        telemetry.addData("robot position", Constants.robotPos);
-        telemetry.addData("robot position", Constants.robotRotation);
+        telemetry.addData("robot position", TurretConstants.robotPos);
+        telemetry.addData("robot position", TurretConstants.robotRotation);
 
     }
 }
